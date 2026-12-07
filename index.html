@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#f9f1de">
+<title>산타가 조금 일찍 왔어요</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Hi+Melody&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --wall:#f9f1de; --floor:#f8d9ab; --ink:#4a3b2c; --ink-soft:#7a6650;
+    --red:#c0392b; --red-deep:#9e2b20; --green:#3f6b45; --gold:#e0b040; --paper:#fffaf0;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;min-height:100%;}
+  body{
+    min-height:100svh; display:flex; flex-direction:column; justify-content:flex-end; align-items:center;
+    background:var(--wall); color:var(--ink);
+    font-family:"Gowun Dodum",system-ui,sans-serif; overflow-x:hidden;
+  }
+  /* 무대: 배경 그림 비율 그대로, 위에 얹는 것들은 % 좌표 */
+  .stage{
+    position:relative; width:min(100vw, calc(100svh * 768 / 1376)); aspect-ratio:768/1376;
+    background:url(img/bg.jpg) center/100% 100% no-repeat; container-type:inline-size;
+  }
+  .stage::after{ /* 아래쪽을 바닥색으로 이어 줌(넓은 화면) */
+    content:""; position:absolute; left:0; right:0; top:100%; height:40vh; background:var(--floor);
+  }
+
+  /* ---- 상단 ---- */
+  .top{position:absolute; left:7%; right:7%; top:5.5%; text-align:center;}
+  .eyebrow{font-size:2.6cqw; letter-spacing:.32em; color:var(--ink-soft); display:flex; align-items:center; justify-content:center; gap:.6em}
+  .eyebrow i{width:1.3cqw;height:1.3cqw;border-radius:50%;background:var(--red);display:inline-block;animation:blink 2.4s infinite}
+  @keyframes blink{50%{opacity:.25}}
+  .title{font-family:"Gowun Batang",serif; font-weight:700; font-size:6.6cqw; line-height:1.45; margin:3.2cqw 0 0; word-break:keep-all}
+  .sub{font-size:3.4cqw; color:var(--ink-soft); margin-top:2.4cqw}
+  .music{position:absolute; right:3.5%; top:2.2%; border:0; background:rgba(255,250,240,.75); color:var(--ink);
+    font:inherit; font-size:2.8cqw; padding:1.4cqw 2.6cqw; border-radius:99px; display:none}
+  .music.on{display:block}
+
+  /* ---- 산타 말풍선 ---- */
+  .bubble{
+    position:absolute; right:2.5%; width:44%; bottom:45%;
+    background:var(--paper); border-radius:5cqw; padding:3.2cqw 3.8cqw 3.4cqw;
+    font-family:"Hi Melody",cursive; font-size:5.2cqw; line-height:1.3; z-index:3; color:#3b2a1d;
+    box-shadow:0 1.2cqw 3cqw rgba(60,35,10,.18); word-break:keep-all;
+    transform-origin:80% 110%; animation:pop .7s .4s both cubic-bezier(.2,1.4,.4,1);
+  }
+  .bubble::after{ /* 꼬리 → 산타 머리 */
+    content:""; position:absolute; right:22%; bottom:-2.6cqw; width:5cqw; height:5cqw; background:var(--paper);
+    transform:rotate(45deg); border-radius:0 0 1cqw 0;
+  }
+  .bubble b{color:var(--red-deep); font-weight:400}
+  @keyframes pop{from{opacity:0; transform:scale(.4)} to{opacity:1; transform:none}}
+
+  /* ---- 오너먼트 ---- */
+  .hit{position:absolute; border:0; padding:0; background:none; cursor:pointer}
+  .stocking{left:20%; top:51%; width:12.5%; transform-origin:50% 0; animation:swing 3.2s ease-in-out infinite}
+  .stocking img{width:100%; height:auto; display:block; filter:drop-shadow(0 .8cqw 1cqw rgba(60,30,10,.25))}
+  @keyframes swing{0%,100%{transform:rotate(-6deg)} 50%{transform:rotate(6deg)}}
+  .ball{width:8%; transform:translate(-50%,-12%); animation:hang .6s both cubic-bezier(.2,1.5,.4,1)}
+  .ball img{width:100%; display:block; filter:drop-shadow(0 .6cqw .8cqw rgba(40,30,10,.3))}
+  .ball.new{animation:drop 1.1s both cubic-bezier(.3,1.6,.5,1)}
+  @keyframes hang{from{opacity:0; transform:translate(-50%,-12%) scale(.3)} to{opacity:1}}
+  @keyframes drop{0%{opacity:0; transform:translate(-50%,-220%) scale(.6)} 100%{opacity:1; transform:translate(-50%,-12%)}}
+
+  .tag{position:absolute; font-size:2.7cqw; background:rgba(255,250,240,.92); color:var(--ink); padding:.9cqw 2.2cqw;
+    border-radius:99px; white-space:nowrap; pointer-events:none; box-shadow:0 .5cqw 1.2cqw rgba(60,35,10,.15)}
+  .tag-stocking{left:5%; top:61.5%}
+  .tag-envelope{right:28%; top:92%}
+
+  /* ---- 편지봉투 ---- */
+  .envelope{right:2.5%; top:83%; width:25%; animation:float 3s ease-in-out infinite}
+  .envelope img{width:100%; display:block; filter:drop-shadow(0 1.2cqw 1.4cqw rgba(90,50,10,.28))}
+  .envelope::before{content:""; position:absolute; inset:-20%; border-radius:50%;
+    background:radial-gradient(circle, rgba(255,230,150,.75), transparent 65%); animation:glow 2.2s ease-in-out infinite; z-index:-1}
+  @keyframes float{50%{transform:translateY(-1.4cqw) rotate(-2deg)}}
+  @keyframes glow{50%{opacity:.35}}
+  .envelope.done::before{display:none}
+
+  /* ---- 시트(편지지) ---- */
+  .veil{position:fixed; inset:0; background:rgba(50,30,15,.38); display:none; align-items:flex-end; justify-content:center; z-index:10}
+  .veil.open{display:flex; animation:fade .25s}
+  @keyframes fade{from{opacity:0}}
+  .sheet{
+    width:min(100vw, 480px); max-height:92svh; overflow:auto; background:var(--paper);
+    border-radius:22px 22px 0 0; padding:26px 22px calc(22px + env(safe-area-inset-bottom));
+    position:relative; animation:up .35s cubic-bezier(.2,1,.3,1);
+  }
+  @keyframes up{from{transform:translateY(40%); opacity:0}}
+  .sheet .x{position:absolute; right:14px; top:12px; border:0; background:none; font-size:22px; color:var(--ink-soft)}
+  .sheet h2{font-family:"Gowun Batang",serif; font-size:21px; margin:0 0 4px}
+  .sheet{word-break:keep-all}
+  .sheet .from{font-size:13px; color:var(--ink-soft); margin-bottom:14px}
+  .sheet .q{font-family:"Hi Melody",cursive; font-size:21px; line-height:1.3; background:#fff3dc; border-radius:12px; padding:10px 14px; margin:0 0 14px; word-break:keep-all}
+  textarea{width:100%; min-height:150px; border:1.5px solid #e3d2b3; border-radius:14px; background:rgba(255,255,255,.75);
+    padding:12px 14px; font:16px/1.6 "Gowun Dodum",sans-serif; color:var(--ink); resize:vertical; outline:none}
+  textarea:focus{border-color:var(--red)}
+  .btn{display:block; width:100%; margin-top:12px; padding:14px; border:0; border-radius:14px; background:var(--red); color:#fff;
+    font:700 16px "Gowun Batang",serif; letter-spacing:.02em}
+  .btn:disabled{opacity:.5}
+  .btn.ghost{background:none; color:var(--ink-soft); font-weight:400; font-size:14px; margin-top:4px}
+  .chips{display:flex; flex-wrap:wrap; gap:8px; margin:4px 0 12px}
+  .chip{border:1.5px solid #e3d2b3; background:#fff; border-radius:99px; padding:8px 14px; font:15px "Gowun Dodum",sans-serif; color:var(--ink); position:relative}
+  .chip.sel{background:var(--green); border-color:var(--green); color:#fff}
+  .chip .badge{font-size:11px; margin-left:4px}
+  .ask{font-size:14px; background:#fdeee9; color:var(--red-deep); border-radius:12px; padding:10px 12px; margin-bottom:12px; line-height:1.5}
+  .sent{border-top:1px dashed #d9c4a0; margin-top:16px; padding-top:12px}
+  .sent p{white-space:pre-wrap; margin:6px 0 0; font-size:15px; line-height:1.6}
+  .sent small{color:var(--ink-soft)}
+
+  /* 참 잘했어요 도장 */
+  #santaDone{position:relative}
+  .stamp{position:absolute; right:0; top:-8px; width:96px; height:96px; border:4px solid var(--red); border-radius:50%;
+    color:var(--red); display:flex; align-items:center; justify-content:center; text-align:center;
+    font:700 20px/1.1 "Gowun Batang",serif; transform:rotate(-14deg); opacity:.88; pointer-events:none;
+    box-shadow:inset 0 0 0 3px var(--paper), inset 0 0 0 5px var(--red)}
+  .stamp.thud{animation:thud .5s cubic-bezier(.3,1.6,.5,1) both}
+  @keyframes thud{from{transform:rotate(-14deg) scale(2.6); opacity:0} to{transform:rotate(-14deg) scale(1); opacity:.88}}
+
+  .toast{position:fixed; left:50%; bottom:calc(28px + env(safe-area-inset-bottom)); transform:translateX(-50%);
+    background:rgba(60,40,25,.92); color:#fff; padding:12px 18px; border-radius:14px; font-size:14px; z-index:20;
+    max-width:86vw; text-align:center; line-height:1.5; display:none}
+  .toast.show{display:block; animation:fade .25s}
+
+  .gate{position:fixed; inset:0; background:var(--wall); display:none; align-items:center; justify-content:center; text-align:center; padding:30px; z-index:30; font-family:"Gowun Batang",serif; line-height:1.7}
+  .gate.show{display:flex}
+  .gate h2{font-size:22px; margin:10px 0 4px}
+  .gate p{color:var(--ink-soft); margin:0 0 22px; font-size:15px}
+  .names{display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; width:min(86vw,340px); margin:0 auto}
+  .names button{padding:16px 0; border-radius:16px; border:1.5px solid #e3d2b3; background:#fffaf0; font:700 18px "Gowun Batang",serif; color:var(--ink)}
+  .names button:active{background:var(--green); color:#fff}
+  .me{position:absolute; left:3.5%; top:2.2%; border:0; background:rgba(255,250,240,.75); color:var(--ink);
+    font:inherit; font-size:2.8cqw; padding:1.4cqw 2.6cqw; border-radius:99px}
+  .demo{position:fixed; left:8px; bottom:8px; font-size:11px; background:#333; color:#fff; padding:3px 8px; border-radius:6px; opacity:.6; z-index:5}
+</style>
+</head>
+<body>
+
+<div class="stage" id="stage">
+  <button class="me" id="meBtn" hidden></button>
+  <div class="top">
+    <div class="eyebrow"><i></i>FROM SANTA · ARRIVED EARLY</div>
+    <h1 class="title" id="title">산타가 조금 일찍 왔어요.</h1>
+    <div class="sub" id="sub">크리스마스까지 아직 시간이 있지만, 올해는 먼저 찾아왔어요.</div>
+  </div>
+  <button class="music" id="musicBtn" aria-label="음악">♪ 음악 끄기</button>
+
+  <div class="bubble" id="bubble"></div>
+
+  <div id="balls"></div>
+
+  <button class="hit stocking" id="stocking" aria-label="친구에게 카드쓰기">
+    <img src="img/stocking.webp" alt="">
+  </button>
+  <div class="tag tag-stocking">🧦 친구에게 카드쓰기</div>
+
+  <button class="hit envelope" id="envelope" aria-label="산타에게 편지 쓰기">
+    <img src="img/envelope.webp" alt="">
+  </button>
+  <div class="tag tag-envelope">✉ 산타에게 답장</div>
+</div>
+
+<!-- 산타에게 쓰는 편지 -->
+<div class="veil" id="vSanta">
+  <div class="sheet">
+    <button class="x" data-close>×</button>
+    <h2>To. 산타</h2>
+    <div class="from" id="fromLine">From. </div>
+    <p class="q" id="qSanta"></p>
+    <div id="santaForm">
+      <textarea id="tSanta" placeholder="아주 작은 일이어도 괜찮아요. 산타는 작은 이야기일수록 더 좋아해요."></textarea>
+      <button class="btn" id="sendSanta">산타에게 보내기</button>
+    </div>
+    <div id="santaDone" hidden>
+      <div class="stamp" id="stamp">참<br>잘했어요</div>
+      <p style="font-family:'Gowun Batang',serif;font-size:17px;line-height:1.7;margin:4px 0 0">잘 받았어요.<br>정말, 정말 잘했어요.<br>12월 25일에 다시 찾아올게요.</p>
+      <div class="sent" id="santaSent"></div>
+      <button class="btn ghost" id="moreSanta">하나 더 들려주기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 친구에게 쓰는 편지 -->
+<div class="veil" id="vFriend">
+  <div class="sheet">
+    <button class="x" data-close>×</button>
+    <h2>누구에게 카드를 쓸까요?</h2>
+    <div class="from">양말에 넣은 카드는 그 친구의 트리에 오너먼트로 걸려요. 12월 25일에 열 수 있어요.</div>
+    <div class="ask" id="askLine" hidden></div>
+    <div class="chips" id="chips"></div>
+    <textarea id="tFriend" placeholder="올해 이 친구가 해낸 일, 고마웠던 순간… 무조건 칭찬해 주세요."></textarea>
+    <button class="btn" id="sendFriend" disabled>양말에 넣기</button>
+    <div class="sent" id="friendSent" hidden></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="gate" id="gate"><div>🎅<h2>산타가 누구를 찾아왔을까요?</h2><p>내 이름을 골라 주세요.</p><div class="names" id="names"></div></div></div>
+
+<script>
+/* ================== 설정 ================== */
+const API_URL = 'https://script.google.com/macros/s/AKfycbzyhVtLrr10qBuXRrO6cOLseQn_VXg7-jxmyMSKWubijNqHpiNZAm36o2Gww0JHlB3ycg/exec';
+const SHARED_KEY = 'CgWXrK6rovwCmrNT';    // Code.gs의 SHARED_KEY와 같아야 함
+const NAMES = ['상목','종길','희정','풍경','여민','소현'];
+const MUSIC_SRC = 'music/bgm.mp3'; // 마시가 - 마늘 생강해
+const QUESTIONS = {
+  1: { bubble: '올해도 고생했어.<br>2026년, 너에게 <b>가장 기억에 남는 일</b>은 뭐야?<br>나에게 들려줘.',
+       sheet: '올해도 고생했어. 2026년, 너에게 가장 기억에 남는 일은 뭐야? 나에게 들려줘.' },
+  2: { bubble: '(2차 질문 자리)<br>올해 <b>좋았던 순간</b>을 들려줘.',
+       sheet: '(2차 질문 자리) 올해 좋았던 순간을 들려줘.' },
+};
+// 트리 위 오너먼트 자리(무대 기준 %) — 받은 카드 순서대로 채움
+const SLOTS = [[48,39],[42,45.5],[51,47],[46,52.5],[37,53],[50,58.5],[40,59],[60,59.5],[44,64.5],[55,65],[33,64.5],[66,63.5],[49,70.5],[38,70],[60,70],[28,70],[70,69]]; // 말풍선(오른쪽 위)에 가리지 않는 자리만
+const DEMO_SANTA = {'희정':'상목','상목':'여민','여민':'풍경','풍경':'소현','소현':'종길','종길':'희정'};
+
+/* ================== 데이터 ================== */
+const DEMO = !API_URL;
+let MY = localStorage.getItem('santa_me') || '';
+let ME = null, ornaments = [], selectedTo = null;
+
+// 내가 쓴 글은 이 기기에만 남겨서 다시 보여줌(다른 사람이 내 이름을 골라도 내 글은 안 보이게)
+const mine = {
+  key(){ return 'santa_mine_'+MY },
+  get(){ try{return JSON.parse(localStorage.getItem(this.key()))||[]}catch(e){return []} },
+  add(o){ const a=this.get(); a.push(o); localStorage.setItem(this.key(), JSON.stringify(a)); }
+};
+const demo = {
+  get(){ try{return JSON.parse(localStorage.getItem('santa_demo'))||null}catch(e){return null} },
+  set(v){ localStorage.setItem('santa_demo', JSON.stringify(v)) },
+  init(){ let s=this.get(); if(!s){ s={answers:[], letters:[{from:'상목',to:'희정'},{from:'종길',to:'희정'},{from:'희정',to:'상목'}]}; this.set(s);} return s; }
+};
+
+async function api(action){
+  if(DEMO){
+    const s = demo.init();
+    if(action==='me') return {ok:true, name:MY, santaFor:DEMO_SANTA[MY], stage:1, people:NAMES,
+      answered:s.answers.filter(a=>a.name===MY).map(a=>a.round), sentTo:s.letters.filter(l=>l.from===MY).map(l=>l.to)};
+    if(action==='tree') return {ok:true, revealed:false, ornaments:s.letters.filter(l=>l.to===MY).map(()=>({}))};
+  }
+  const r = await fetch(`${API_URL}?action=${action}&k=${SHARED_KEY}&n=${encodeURIComponent(MY)}`);
+  return r.json();
+}
+async function post(body){
+  if(DEMO){
+    const s = demo.init();
+    if(body.type==='answer') s.answers.push({name:MY, round:body.round});
+    if(body.type==='letter') s.letters.push({from:MY, to:body.to});
+    demo.set(s); return {ok:true};
+  }
+  const r = await fetch(API_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body:JSON.stringify({...body, k:SHARED_KEY, n:MY})});
+  return r.json();
+}
+function log(event, detail=''){ if(!DEMO && MY) post({type:'log', event, detail}).catch(()=>{}); }
+
+/* ================== 화면 ================== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(msg, ms=2600){ const t=$('toast'); t.innerHTML=msg; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'), ms); }
+function open(id){ $(id).classList.add('open'); }
+function close(id){ $(id).classList.remove('open'); }
+document.querySelectorAll('.veil').forEach(v=>{
+  v.addEventListener('click', e=>{ if(e.target===v || e.target.hasAttribute('data-close')) v.classList.remove('open'); });
+});
+
+const ORN_COUNT = 15;
+function ballIMG(i){ return `<img src="img/orn${String(i % ORN_COUNT + 1).padStart(2,'0')}.webp" alt="">`; }
+function renderBalls(newCount=0){
+  const box = $('balls'); box.innerHTML='';
+  ornaments.slice(0, SLOTS.length).forEach((o,i)=>{
+    const [x,y] = SLOTS[i];
+    const b = document.createElement('button');
+    b.className = 'hit ball' + (i >= ornaments.length - newCount ? ' new' : '');
+    b.style.left = x+'%'; b.style.top = y+'%'; b.style.animationDelay = (i*0.06)+'s';
+    b.innerHTML = ballIMG(i); b.setAttribute('aria-label','친구가 보낸 카드');
+    b.onclick = ()=>{ log('ball'); toast('🎄 누군가 당신에게 보낸 카드예요.<br>12월 25일에 열 수 있어요.'); };
+    box.appendChild(b);
+  });
+}
+
+function renderSantaSheet(){
+  const stage = ME.stage || 1;
+  const sentHere = mine.get().filter(a=>a.type==='answer' && a.round===stage);
+  const sentAny = (ME.answered||[]).filter(r=>Number(r)===stage).length;
+  $('qSanta').textContent = QUESTIONS[stage].sheet;
+  $('fromLine').textContent = 'From. ' + MY;
+  if(sentAny || sentHere.length){
+    $('santaForm').hidden = true; $('santaDone').hidden = false;
+    $('santaSent').innerHTML = sentHere.length
+      ? sentHere.map(a=>`<small>내가 보낸 편지</small><p>${esc(a.text)}</p>`).join('')
+      : `<small>산타에게 편지를 보냈어요.</small>`;
+    $('envelope').classList.add('done');
+  }else{
+    $('santaForm').hidden = false; $('santaDone').hidden = true; $('envelope').classList.remove('done');
+  }
+}
+
+function renderFriendSheet(){
+  const others = NAMES.filter(p=>p!==MY);
+  const doneTo = new Set(ME.sentTo||[]);
+  const must = ME.santaFor;
+  $('askLine').hidden = !must;
+  if(must) $('askLine').innerHTML = doneTo.has(must)
+    ? `🎅 ${esc(must)}의 마니또 임무 완료! 고마워요.<br>다른 친구들에게도 마음껏 써 주세요.`
+    : `🎅 산타의 부탁: 나 대신 <b>${esc(must)}</b>의 마니또가 되어주세요. ${esc(must)}에게는 무조건 편지 한 통을, 나머지 친구들에게는 자유예요.`;
+  $('chips').innerHTML = others.map(p=>`<button class="chip${p===selectedTo?' sel':''}" data-p="${esc(p)}">${esc(p)}${p===must?'<span class="badge">🎅</span>':''}${doneTo.has(p)?'<span class="badge">✓</span>':''}</button>`).join('');
+  $('chips').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{ selectedTo=c.dataset.p; renderFriendSheet(); checkFriend(); });
+  const n = (ME.sentTo||[]).length;
+  $('friendSent').hidden = !n;
+  $('friendSent').innerHTML = `<small>양말에 넣은 카드 ${n}장 · ${[...doneTo].map(esc).join(', ')}</small>`;
+}
+function checkFriend(){ $('sendFriend').disabled = !(selectedTo && $('tFriend').value.trim()); }
+$('tFriend').addEventListener('input', checkFriend);
+
+/* ---- 이벤트 ---- */
+$('envelope').onclick = ()=>{ startMusic(); log('envelope'); renderSantaSheet(); open('vSanta'); };
+$('stocking').onclick = ()=>{ startMusic(); log('stocking'); renderFriendSheet(); checkFriend(); open('vFriend'); };
+$('moreSanta').onclick = ()=>{ $('santaForm').hidden=false; $('santaDone').hidden=true; $('tSanta').focus(); };
+
+$('sendSanta').onclick = async ()=>{
+  const text = $('tSanta').value.trim(); if(!text) return toast('산타에게 들려줄 이야기를 적어 주세요.');
+  const btn = $('sendSanta'); btn.disabled = true; btn.textContent = '산타에게 가는 중…';
+  const round = ME.stage||1;
+  try{
+    const r = await post({type:'answer', round, text});
+    if(!r.ok) throw new Error(r.error);
+    mine.add({type:'answer', round, text});
+    ME.answered = [...(ME.answered||[]), round];
+    $('tSanta').value=''; renderSantaSheet();
+    const s=$('stamp'); s.classList.remove('thud'); void s.offsetWidth; s.classList.add('thud');
+    if(navigator.vibrate) navigator.vibrate(30);
+  }catch(e){ toast('앗, 편지가 날아가 버렸어요. 다시 한 번 눌러 주세요.'); }
+  btn.disabled=false; btn.textContent='산타에게 보내기';
+};
+
+$('sendFriend').onclick = async ()=>{
+  const text = $('tFriend').value.trim(); if(!selectedTo||!text) return;
+  const btn = $('sendFriend'); btn.disabled = true; btn.textContent = '양말에 넣는 중…';
+  try{
+    const r = await post({type:'letter', to:selectedTo, text});
+    if(!r.ok) throw new Error(r.error);
+    mine.add({type:'letter', to:selectedTo, text});
+    ME.sentTo = [...(ME.sentTo||[]), selectedTo];
+    toast(`🧦 ${esc(selectedTo)}의 트리에 오너먼트가 하나 걸렸어요.`);
+    $('tFriend').value=''; selectedTo=null; renderFriendSheet(); close('vFriend');
+  }catch(e){ toast('앗, 카드가 날아가 버렸어요. 다시 한 번 눌러 주세요.'); }
+  btn.textContent='양말에 넣기'; checkFriend();
+};
+
+/* ---- 나는 누구 ---- */
+function showPicker(){
+  $('names').innerHTML = NAMES.map(n=>`<button data-n="${esc(n)}">${esc(n)}</button>`).join('');
+  $('names').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    MY = b.dataset.n; localStorage.setItem('santa_me', MY);
+    $('gate').classList.remove('show'); startMusic(); load();
+  });
+  $('gate').classList.add('show');
+}
+$('meBtn').onclick = ()=>{ if(confirm(`${MY}님이 아닌가요? 이름을 다시 고를까요?`)) showPicker(); };
+
+/* ---- 음악: 아이폰은 첫 터치 후에만 재생 가능 ---- */
+let audio = null;
+function startMusic(){
+  if(!MUSIC_SRC || audio) return;
+  audio = new Audio(MUSIC_SRC); audio.loop = true; audio.volume = .55;
+  audio.play().then(()=>{ $('musicBtn').classList.add('on'); }).catch(()=>{ audio=null; });
+}
+document.addEventListener('pointerdown', startMusic, {once:true});
+$('musicBtn').onclick = e=>{ e.stopPropagation(); if(!audio) return;
+  if(audio.paused){ audio.play(); $('musicBtn').textContent='♪ 음악 끄기'; } else { audio.pause(); $('musicBtn').textContent='♪ 음악 켜기'; } };
+
+/* ---- 시작 ---- */
+async function load(){
+  try{
+    ME = await api('me');
+    if(!ME.ok){ showPicker(); return; }
+    $('meBtn').hidden = false; $('meBtn').textContent = `🎅 ${MY}`;
+    $('bubble').innerHTML = QUESTIONS[ME.stage||1].bubble;
+    renderSantaSheet();
+    const seenKey = 'santa_seen_'+MY;
+    const seen = Number(localStorage.getItem(seenKey)||0);
+    const t = await api('tree'); ornaments = t.ornaments||[];
+    renderBalls(Math.max(0, ornaments.length - seen));
+    if(ornaments.length > seen && seen>0) setTimeout(()=>toast(`🎄 그사이 오너먼트가 ${ornaments.length-seen}개 더 걸렸어요!`), 900);
+    localStorage.setItem(seenKey, ornaments.length);
+    log('open');
+  }catch(e){ toast('산타 우체국이 잠깐 바빠요. 잠시 뒤에 다시 열어 주세요.', 5000); }
+}
+(function init(){
+  if(DEMO){ const d=document.createElement('div'); d.className='demo'; d.textContent='미리보기 모드'; document.body.appendChild(d); }
+  $('bubble').innerHTML = QUESTIONS[1].bubble;
+  if(!MY || NAMES.indexOf(MY)<0) showPicker(); else load();
+})();
+</script>
+</body>
+</html>
