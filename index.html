@@ -528,8 +528,7 @@ function renderCourage(){
     return;
   }
   box.innerHTML = `<div class="ask">${esc(c.question||'')}</div>
-    <p class="q">눈에 띄는 단어를 아래에 적어줘.</p>
-    <input class="answer" id="cAnswer" autocomplete="off" placeholder="찾은 카드에 적힌 정답을 적어 주세요">
+    <input class="answer" id="cAnswer" autocomplete="off" placeholder="카드에서 눈에 띄는 단어를 여기에 적어줘">
     <button class="btn" id="cSend">확인</button>
     ${c.wrong?`<div class="wrongs">지금까지 ${c.wrong}번 틀렸어요. 천천히!</div>`:''}`;
   const send = async ()=>{
