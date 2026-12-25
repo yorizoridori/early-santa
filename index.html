@@ -393,12 +393,14 @@ const demo = {
     s.photos=s.photos||[]; s.courage=s.courage||{}; return s; }
 };
 const DEMO_PARTY = {when:'12월 25일', address:'(미리보기) 실제 주소는 배포 후 서버에서 보여요', search:'마포구청'};
-const DEMO_QUIZ = {question:'(미리보기) 여기에 카드 숨긴 곳이 나와요 — 정답: 트리', hint:''};
+const DEMO_QUIZ = {question:'', hint:''};   // 미리보기 정답은 모두 '트리' (진짜 정답은 서버에만)
+const DEMO_PLACES = {'희정':'집안 트리 가운데 있는 양말 주머니를 열어봐', '상목':'냉장고 옆 사진들 사이 귤 뒤에 카드를 숨겨놨어',
+  '소현':"거실 책장 코스모스 위의 '방금 떠나 온 세계'를 열어봐.", '종길':'토토로 아래 연력 뒤에 카드를 숨겨놨어', '풍경':'안방 6단 서랍의 위에서 두 번째 칸을 열어봐'};
 function demoCourage(s){
   if(DEMO_STAGE < 3) return null;
   if(MY==='여민'){ const progress={}; NAMES.filter(n=>n!=='여민').forEach(n=>{ const c=s.courage[n]||{}; progress[n]={wrong:c.wrong||0, solved:c.solved||null, found:c.found||null}; }); return {host:true, progress}; }
   const c = s.courage[MY]||{};
-  return {question:DEMO_QUIZ.question, wrong:c.wrong||0, solved:!!c.solved, found:!!c.found, hint:c.solved?DEMO_QUIZ.hint:null};
+  return {question:DEMO_PLACES[MY]||'', wrong:c.wrong||0, solved:!!c.solved, found:!!c.found, hint:c.solved?DEMO_QUIZ.hint:null};
 }
 
 async function api(action){
