@@ -533,7 +533,9 @@ function renderCourage(){
     return;
   }
   if(ME.revealed || c.solved){
-    box.innerHTML = `<div class="ask" style="background:#eef5ea;color:#2f5235">🎄 카드가 열렸어요! 트리의 오너먼트를 눌러 보세요.</div>`;
+    box.innerHTML = `<div class="ask" style="background:#eef5ea;color:#2f5235">🎄 카드가 열렸어요! 트리의 오너먼트를 눌러 보세요.</div>
+      <button class="btn alt" id="cRecap">🎬 다 같이 보기 (이야기 + 사진첩)</button>`;
+    $('cRecap').onclick = openRecap;
     return;
   }
   box.innerHTML = `<div class="ask">${esc(c.question||'')}</div>
@@ -547,7 +549,7 @@ function renderCourage(){
       const r = await post({type:'quiz', answer});
       if(!r.ok) throw new Error(r.error);
       if(r.correct){
-        c.solved = true; if(navigator.vibrate) navigator.vibrate([30,60,30]);
+        c.solved = true; ME.revealed = true; $('showAll').hidden = false; if(navigator.vibrate) navigator.vibrate([30,60,30]);
         close('vCourage'); await openTree();
       }else{
         c.wrong++; toast('땡! 다시 생각해 봐요.'); if(navigator.vibrate) navigator.vibrate(120); renderCourage();
@@ -806,7 +808,7 @@ async function load(){
       $('title').textContent = '드디어 크리스마스야!';
       $('sub').innerHTML = '여민이네 집에 내 카드를 숨겨 놨어.<br>찾아서 읽으면 드디어 친구들의 메시지를 읽을 수 있어!';
       $('envTag').textContent = '✉ 산타의 카드';
-      if(MY === '여민') $('showAll').hidden = false;
+      if(MY === '여민' || ME.revealed) $('showAll').hidden = false;
     }
     renderSantaSheet();
     loadAlbum();
