@@ -646,7 +646,7 @@ async function openRecap(){
   try{
     const [r, al] = await Promise.all([api('recap'), api('album')]);
     if(!r.ok) throw new Error(r.error);
-    const by = {}; (r.answers||[]).forEach(a=>{ (by[a.name] = by[a.name] || {1:[],2:[]})[Number(a.round)]?.push(a.answer); });
+    const by = {}; (r.answers||[]).forEach(a=>{ const o = (by[a.name] = by[a.name] || {1:[],2:[]}); if(o[Number(a.round)]) o[Number(a.round)] = [a.answer]; });   // 같은 질문에 여러 번 답했으면 가장 최근 답만
     const ppl = NAMES.filter(n=>by[n]);
     const pics = ((al.ok && al.photos) || []).slice().reverse();   // 처음 올린 사진부터
     if(al.ok) photos = al.photos || photos;
